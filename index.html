@@ -3,38 +3,47 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>K-POP 图包微店</title>
+  <title>四维水图档</title>
   <style>
     :root {
-      --bg: #0d0d11;
-      --surface: #15151c;
-      --border: #2b2b38;
-      --text: #f4f4f6;
-      --muted: #9c9cae;
-      --accent: #e11d48;
+      --bg: #211D25;
+      --surface: #382E3D;
+      --secondary: #806B85;
+      --border: #4d4154;
+      --text: #f4f1f6;
+      --muted: #b7aebc;
+      --accent: #66506F;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
     header { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
-    .brand { font-weight: 700; font-size: 16px; }
-    .nav { display: flex; gap: 8px; }
-    .btn { border: 1px solid #3a3a4b; background: #21212b; color: var(--text); padding: 8px 13px; border-radius: 8px; cursor: pointer; font-size: 13px; }
-    .btn.active, .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-    .btn.danger { background: #3b1720; border-color: #7f1d1d; color: #fecaca; }
+    .brand { font-weight: 700; font-size: 16px; letter-spacing: .5px; }
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { border: 1px solid var(--secondary); background: #2c2431; color: var(--text); padding: 8px 13px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+    .btn.active, .btn.primary { background: var(--accent); border-color: var(--secondary); color: #fff; font-weight: 600; }
+    .btn.danger { background: #4a2330; border-color: #8c3f56; color: #fce7ee; }
     .btn.sm { padding: 5px 10px; font-size: 12px; }
     .wrap { max-width: 1140px; margin: 0 auto; padding: 16px; }
     .hidden { display: none !important; }
+
+    /* 入口门禁页 */
+    .gate-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .gate-card { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 28px 22px; box-shadow: 0 14px 36px rgba(0,0,0,.35); }
+    .gate-greeting { font-size: 17px; line-height: 1.65; font-weight: 600; text-align: center; margin-bottom: 18px; color: var(--text); }
+    .gate-form { display: flex; flex-direction: column; gap: 12px; }
+    .gate-btn { width: 100%; padding: 11px 14px; font-size: 14px; }
+
     .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
     .bar-label { font-size: 12px; color: var(--muted); min-width: 44px; }
-    input, select, textarea { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid #343446; background: var(--bg); color: var(--text); font-size: 14px; }
+    input, select, textarea { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; }
     input[type="color"] { padding: 2px; height: 36px; cursor: pointer; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; padding-bottom: 92px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding-bottom: 92px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; cursor: pointer; transition: border-color .15s; }
-    .card:hover { border-color: #5a5a72; }
-    .card.picked { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-    .thumb { aspect-ratio: 3/4; background: #22222e; display: flex; align-items: center; justify-content: center; color: #b6b6c8; font-size: 13px; position: relative; overflow: hidden; }
+    .card:hover { border-color: var(--secondary); }
+    .card.picked { border-color: var(--secondary); box-shadow: 0 0 0 1px var(--secondary); }
+    .thumb { aspect-ratio: 3/4; background: #2a222f; display: flex; align-items: center; justify-content: center; color: #d8d0de; font-size: 13px; position: relative; overflow: hidden; }
     .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .tag { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,.78); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+    .tag { position: absolute; top: 8px; right: 8px; background: rgba(33,29,37,.84); border: 1px solid rgba(128,107,133,.45); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 999px; }
     .card-body { padding: 10px; }
     .card-title { font-weight: 600; font-size: 14px; }
     .card-sub { color: var(--muted); font-size: 12px; margin-top: 3px; }
@@ -43,163 +52,211 @@
     @media (max-width: 840px) { .admin-grid { grid-template-columns: 1fr; } }
     .box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 15px; margin-bottom: 14px; }
     .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; color: #b4b4c6; margin-bottom: 5px; }
-    .color-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .color-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 520px) { .color-row { grid-template-columns: repeat(2, 1fr); } }
     .queue-item { display: flex; gap: 8px; align-items: center; background: var(--bg); border: 1px solid var(--border); padding: 6px; border-radius: 8px; margin-bottom: 8px; }
     .queue-item img { width: 40px; height: 52px; object-fit: cover; border-radius: 4px; }
     .edit-row { display: grid; grid-template-columns: 74px 1fr; gap: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 12px; align-items: start; }
-    .edit-thumb { width: 74px; height: 98px; border-radius: 6px; background: #22222e; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #a5a5b8; }
+    .edit-thumb { width: 74px; height: 98px; border-radius: 6px; background: #2a222f; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--muted); }
     .edit-thumb img { width: 100%; height: 100%; object-fit: cover; }
     .edit-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
-    .fab { position: fixed; right: 16px; bottom: 16px; z-index: 30; border-radius: 999px; padding: 12px 18px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.74); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 14px; }
-    .modal { width: 100%; max-width: 460px; max-height: 88vh; overflow: auto; background: var(--surface); border: 1px solid #343446; border-radius: 12px; padding: 18px; }
+    .fab { position: fixed; right: 16px; bottom: 16px; z-index: 30; border-radius: 999px; padding: 12px 18px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+    .modal-bg { position: fixed; inset: 0; background: rgba(20,16,24,.78); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .modal { width: 100%; max-width: 460px; max-height: 88vh; overflow: auto; background: var(--surface); border: 1px solid var(--secondary); border-radius: 12px; padding: 18px; }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .err { color: #fca5a5; font-size: 12px; margin-top: 4px; line-height: 1.4; }
-    .msg { position: fixed; top: 66px; left: 50%; transform: translateX(-50%); background: #262634; border: 1px solid #4d4d66; color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 13px; z-index: 80; }
+    .err { color: #f5b4c4; font-size: 12px; margin-top: 6px; line-height: 1.4; text-align: center; }
+    .msg { position: fixed; top: 66px; left: 50%; transform: translateX(-50%); background: var(--surface); border: 1px solid var(--secondary); color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 13px; z-index: 80; }
   </style>
 </head>
 <body>
-  <header>
-    <div id="siteBrand" class="brand">K-POP 图包微店</div>
-    <div class="nav">
-      <button id="tabShop" class="btn active" type="button">前台相册商城</button>
-      <button id="tabAdmin" class="btn" type="button">后台店主管理</button>
+  <!-- 统一入口门禁页 -->
+  <section id="gateSec" class="gate-wrap">
+    <div class="gate-card">
+      <div id="gateGreeting" class="gate-greeting">欢迎来到我四维水的这个素材小铺</div>
+      <div class="gate-form">
+        <input id="gateInput" type="text" autocomplete="off" placeholder="请输入" />
+        <button id="gateEnterBtn" class="btn primary gate-btn" type="button">进入</button>
+        <div id="gateErr" class="err"></div>
+      </div>
     </div>
-  </header>
+  </section>
 
-  <div class="wrap">
-    <!-- 前台 -->
-    <section id="shopSec">
-      <div class="box">
-        <div class="bar">
-          <input id="kw" type="text" placeholder="搜索人物、团体或套图编号（如 辛芷蕾、张元英、金泰亨、01）..." />
-        </div>
-        <div id="catBar" class="bar"></div>
-        <div id="grpBar" class="bar"></div>
+  <!-- 主应用（通过暗号/口令后显示） -->
+  <div id="appShell" class="hidden">
+    <header>
+      <div id="siteBrand" class="brand">四维水图档</div>
+      <div id="adminNav" class="nav hidden">
+        <button id="tabShop" class="btn active" type="button">相册预览</button>
+        <button id="tabAdmin" class="btn" type="button">店主管理</button>
+        <button id="lockBtn" class="btn sm" type="button">退出入口</button>
       </div>
+    </header>
 
-      <div id="albumsView">
-        <div id="albumGrid" class="grid"></div>
-      </div>
-
-      <div id="setsView" class="hidden">
-        <div class="album-head">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <button id="backToAlbums" class="btn" type="button">← 返回人物相册</button>
-            <div>
-              <div id="currentAlbumTitle" style="font-size:16px;font-weight:700;"></div>
-              <div id="currentAlbumMeta" class="card-sub"></div>
-            </div>
-          </div>
-          <span id="currentAlbumCount" class="card-sub"></span>
-        </div>
-        <div id="setsGrid" class="grid"></div>
-      </div>
-    </section>
-
-    <!-- 后台 -->
-    <section id="adminSec" class="hidden">
-      <div class="admin-grid">
-        <!-- 左侧：外观、老客名单、上传 -->
-        <div>
-          <div class="box">
-            <h3 style="margin-bottom:10px;">网站名称与外观</h3>
-            <div class="field">
-              <label>网站名称</label>
-              <input id="cfgName" type="text" placeholder="例如：小禾图包铺" />
-            </div>
-            <div class="color-row">
-              <div class="field">
-                <label>背景色</label>
-                <input id="cfgBg" type="color" value="#0d0d11" />
-              </div>
-              <div class="field">
-                <label>卡片底色</label>
-                <input id="cfgSurface" type="color" value="#15151c" />
-              </div>
-              <div class="field">
-                <label>强调色</label>
-                <input id="cfgAccent" type="color" value="#e11d48" />
-              </div>
-            </div>
-            <div style="display:flex;gap:8px;">
-              <button id="saveCfgBtn" class="btn primary sm" type="button" style="flex:1;">保存外观</button>
-              <button id="resetCfgBtn" class="btn sm" type="button">恢复默认</button>
-            </div>
-          </div>
-
-          <div class="box">
-            <div class="row" style="margin-bottom:8px;">
-              <h3>老顾客白名单（<span id="vipCount">0</span> 人）</h3>
-            </div>
-            <div class="field">
-              <label>一行一个老客，格式：QQ号, 橙光ID（逗号或空格分隔）</label>
-              <textarea id="vipTextarea" rows="5" placeholder="123456789, 桃子气泡水&#10;987654321, 月落乌啼"></textarea>
-            </div>
-            <div class="card-sub" style="margin-bottom:8px;">结算时 QQ号 + 橙光ID 两项同时匹配可解锁 76 张；否则上限 66 张。</div>
-            <button id="saveVipBtn" class="btn primary sm" type="button" style="width:100%;">保存老顾客名单</button>
-          </div>
-
-          <div class="box">
-            <h3 style="margin-bottom:12px;">按「人物相册」批量上传</h3>
-            <div class="field">
-              <label>1. 大类</label>
-              <select id="bCat">
-                <option value="男团">男团</option>
-                <option value="女团">女团</option>
-                <option value="solo/影视">solo/影视</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>2. 团体 / 分类</label>
-              <input id="bGrp" list="grpOptions" type="text" value="BTS" placeholder="如 BTS、SEVENTEEN、IVE、华语女演员" />
-              <datalist id="grpOptions"></datalist>
-            </div>
-            <div class="field">
-              <label>3. 人物相册名称</label>
-              <input id="bPerson" list="personOptions" type="text" placeholder="如 金泰亨、张元英、周子瑜、辛芷蕾" />
-              <datalist id="personOptions"></datalist>
-            </div>
-            <div class="field">
-              <label>4. 默认每套包含张数</label>
-              <input id="bCnt" type="number" min="1" value="4" />
-            </div>
-            <div class="field">
-              <label>5. 批量选择预览图（自动用文件名作套图名）</label>
-              <input id="bFiles" type="file" accept="image/*" multiple />
-            </div>
-            <div id="queueBox"></div>
-            <button id="bPublish" class="btn primary" type="button" style="width:100%;margin-top:8px;">一键存入该人物相册</button>
-          </div>
-        </div>
-
-        <!-- 右侧：相册管理 -->
+    <div class="wrap">
+      <!-- 顾客相册页 -->
+      <section id="shopSec">
         <div class="box">
-          <div id="adminAlbumsView">
-            <div class="row">
-              <h3>人物相册管理（<span id="adminPersonCnt">0</span> 人 / <span id="adminSetCnt">0</span> 套）</h3>
-              <button id="clearAllBtn" class="btn danger sm" type="button">清空全部</button>
+          <div class="bar">
+            <input id="kw" type="text" placeholder="搜索人物、团体或套图编号（如 辛芷蕾、张元英、金泰亨、01）..." />
+          </div>
+          <div id="catBar" class="bar"></div>
+          <div id="grpBar" class="bar"></div>
+        </div>
+
+        <div id="albumsView">
+          <div id="albumGrid" class="grid"></div>
+        </div>
+
+        <div id="setsView" class="hidden">
+          <div class="album-head">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <button id="backToAlbums" class="btn" type="button">← 返回人物相册</button>
+              <div>
+                <div id="currentAlbumTitle" style="font-size:16px;font-weight:700;"></div>
+                <div id="currentAlbumMeta" class="card-sub"></div>
+              </div>
             </div>
-            <div id="adminGrid" class="grid" style="padding-bottom:0;"></div>
+            <span id="currentAlbumCount" class="card-sub"></span>
+          </div>
+          <div id="setsGrid" class="grid"></div>
+        </div>
+      </section>
+
+      <!-- 店主管理页 -->
+      <section id="adminSec" class="hidden">
+        <div class="admin-grid">
+          <div>
+            <div class="box">
+              <h3 style="margin-bottom:10px;">网站名称、欢迎语与外观</h3>
+              <div class="field">
+                <label>网站名称</label>
+                <input id="cfgName" type="text" placeholder="四维水图档" />
+              </div>
+              <div class="field">
+                <label>入口欢迎语（显示在输入框上方）</label>
+                <input id="cfgGreeting" type="text" placeholder="欢迎来到我四维水的这个素材小铺" />
+              </div>
+              <div class="color-row">
+                <div class="field">
+                  <label>主背景</label>
+                  <input id="cfgBg" type="color" value="#211D25" />
+                </div>
+                <div class="field">
+                  <label>卡片底色</label>
+                  <input id="cfgSurface" type="color" value="#382E3D" />
+                </div>
+                <div class="field">
+                  <label>强调色</label>
+                  <input id="cfgAccent" type="color" value="#66506F" />
+                </div>
+                <div class="field">
+                  <label>辅助色</label>
+                  <input id="cfgSecondary" type="color" value="#806B85" />
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;margin-bottom:12px;">
+                <button id="saveCfgBtn" class="btn primary sm" type="button" style="flex:1;">保存外观与欢迎语</button>
+                <button id="resetCfgBtn" class="btn sm" type="button">恢复默认</button>
+              </div>
+              <div class="field">
+                <label>顾客暗号（默认 888）</label>
+                <input id="cfgGuestCode" type="text" placeholder="如 888" />
+              </div>
+              <div class="field" style="margin-bottom:6px;">
+                <label>店主口令（默认 四维水2026）</label>
+                <div style="display:flex;gap:8px;">
+                  <input id="cfgAdminCode" type="text" placeholder="输入新店主口令" />
+                  <button id="saveCodesBtn" class="btn sm" type="button">保存口令</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="box">
+              <div class="row" style="margin-bottom:8px;">
+                <h3>备份与迁移（JSON）</h3>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="exportJsonBtn" class="btn sm" type="button" style="flex:1;">导出备份</button>
+                <label class="btn sm" style="flex:1;text-align:center;cursor:pointer;">
+                  导入备份
+                  <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+                </label>
+              </div>
+              <div class="card-sub" style="margin-top:8px;">导出后可留存底稿，换设备或准备覆盖上传时再导入。</div>
+            </div>
+
+            <div class="box">
+              <div class="row" style="margin-bottom:8px;">
+                <h3>老顾客白名单（<span id="vipCount">0</span> 人）</h3>
+              </div>
+              <div class="field">
+                <label>一行一个老客，格式：QQ号, 橙光ID（逗号或空格分隔）</label>
+                <textarea id="vipTextarea" rows="5" placeholder="123456789, 桃子气泡水&#10;987654321, 月落乌啼"></textarea>
+              </div>
+              <div class="card-sub" style="margin-bottom:8px;">结算时 QQ号 + 橙光ID 两项同时匹配可解锁 76 张；否则上限 66 张。</div>
+              <button id="saveVipBtn" class="btn primary sm" type="button" style="width:100%;">保存老顾客名单</button>
+            </div>
+
+            <div class="box">
+              <h3 style="margin-bottom:12px;">按「人物相册」批量上传</h3>
+              <div class="field">
+                <label>1. 大类</label>
+                <select id="bCat">
+                  <option value="男团">男团</option>
+                  <option value="女团">女团</option>
+                  <option value="solo/影视">solo/影视</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>2. 团体 / 分类</label>
+                <input id="bGrp" list="grpOptions" type="text" value="BTS" placeholder="如 BTS、SEVENTEEN、IVE、华语女演员" />
+                <datalist id="grpOptions"></datalist>
+              </div>
+              <div class="field">
+                <label>3. 人物相册名称</label>
+                <input id="bPerson" list="personOptions" type="text" placeholder="如 金泰亨、张元英、周子瑜、辛芷蕾" />
+                <datalist id="personOptions"></datalist>
+              </div>
+              <div class="field">
+                <label>4. 默认每套包含张数</label>
+                <input id="bCnt" type="number" min="1" value="4" />
+              </div>
+              <div class="field">
+                <label>5. 批量选择预览图（自动用文件名作套图名）</label>
+                <input id="bFiles" type="file" accept="image/*" multiple />
+              </div>
+              <div id="queueBox"></div>
+              <button id="bPublish" class="btn primary" type="button" style="width:100%;margin-top:8px;">一键存入该人物相册</button>
+            </div>
           </div>
 
-          <div id="adminDetailView" class="hidden">
-            <div class="row">
-              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                <button id="backAdminAlbums" class="btn sm" type="button">← 返回相册列表</button>
-                <h3 id="editAlbumHeading">管理相册</h3>
+          <div class="box">
+            <div id="adminAlbumsView">
+              <div class="row">
+                <h3>人物相册管理（<span id="adminPersonCnt">0</span> 人 / <span id="adminSetCnt">0</span> 套）</h3>
+                <button id="clearAllBtn" class="btn danger sm" type="button">清空全部</button>
               </div>
-              <button id="deleteWholeAlbumBtn" class="btn danger sm" type="button">删除整本相册</button>
+              <div id="adminGrid" class="grid" style="padding-bottom:0;"></div>
             </div>
-            <div id="adminDetailList"></div>
+
+            <div id="adminDetailView" class="hidden">
+              <div class="row">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <button id="backAdminAlbums" class="btn sm" type="button">← 返回相册列表</button>
+                  <h3 id="editAlbumHeading">管理相册</h3>
+                </div>
+                <button id="deleteWholeAlbumBtn" class="btn danger sm" type="button">删除整本相册</button>
+              </div>
+              <div id="adminDetailList"></div>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
-  </div>
+      </section>
+    </div>
 
-  <button id="cartFab" class="btn primary fab" type="button">购物车 · <span id="fabText">0套 / 0张</span></button>
+    <button id="cartFab" class="btn primary fab" type="button">购物车 · <span id="fabText">0套 / 0张</span></button>
+  </div>
 
   <!-- 购物车 -->
   <div id="cartBg" class="modal-bg hidden">
@@ -244,8 +301,17 @@
   <script>
     (function () {
       const PK = 'kpop_album_items_v1', CK = 'kpop_album_cart_v1', IK = 'kpop_album_info_v1';
-      const VK = 'kpop_vip_list_v1', TK = 'kpop_site_theme_v1';
-      const DEFAULT_THEME = { name: 'K-POP 图包微店', bg: '#0d0d11', surface: '#15151c', accent: '#e11d48' };
+      const VK = 'kpop_vip_list_v1', TK = 'kpop_site_theme_v3', GK = 'kpop_guest_code_v1', AK = 'kpop_admin_code_v1';
+      const DEFAULT_GUEST_CODE = '888';
+      const DEFAULT_ADMIN_CODE = '四维水2026';
+      const DEFAULT_THEME = {
+        name: '四维水图档',
+        greeting: '欢迎来到我四维水的这个素材小铺',
+        bg: '#211D25',
+        surface: '#382E3D',
+        accent: '#66506F',
+        secondary: '#806B85'
+      };
       const SEED = [
         { id: 's1', name: '金泰亨 01', cat: '男团', grp: 'BTS', person: '金泰亨', cnt: 4, img: '' },
         { id: 's2', name: '金泰亨 02', cat: '男团', grp: 'BTS', person: '金泰亨', cnt: 5, img: '' },
@@ -254,6 +320,8 @@
         { id: 's5', name: '辛芷蕾 01', cat: 'solo/影视', grp: '华语女演员', person: '辛芷蕾', cnt: 6, img: '' }
       ];
       let items = [], cart = [], vipList = [], theme = { ...DEFAULT_THEME };
+      let guestCode = DEFAULT_GUEST_CODE, adminCode = DEFAULT_ADMIN_CODE;
+      let role = ''; // '' | 'guest' | 'admin'
       let cat = '全部', grp = '全部', activePerson = '', adminEditPerson = '', queue = [];
 
       const $ = (id) => document.getElementById(id);
@@ -266,13 +334,20 @@
         root.style.setProperty('--bg', theme.bg || DEFAULT_THEME.bg);
         root.style.setProperty('--surface', theme.surface || DEFAULT_THEME.surface);
         root.style.setProperty('--accent', theme.accent || DEFAULT_THEME.accent);
+        root.style.setProperty('--secondary', theme.secondary || DEFAULT_THEME.secondary);
         const siteName = theme.name || DEFAULT_THEME.name;
+        const greeting = theme.greeting || DEFAULT_THEME.greeting;
         $('siteBrand').textContent = siteName;
+        $('gateGreeting').textContent = greeting;
         document.title = siteName;
         $('cfgName').value = siteName;
+        $('cfgGreeting').value = greeting;
         $('cfgBg').value = theme.bg || DEFAULT_THEME.bg;
         $('cfgSurface').value = theme.surface || DEFAULT_THEME.surface;
         $('cfgAccent').value = theme.accent || DEFAULT_THEME.accent;
+        $('cfgSecondary').value = theme.secondary || DEFAULT_THEME.secondary;
+        $('cfgGuestCode').value = guestCode;
+        $('cfgAdminCode').value = adminCode;
       }
 
       function parseVipText(text) {
@@ -282,19 +357,11 @@
           const clean = line.trim();
           if (!clean) return;
           const parts = clean.split(/[,，\t]+|\s+/).map(s => s.trim()).filter(Boolean);
-          if (parts.length >= 2) {
-            const qq = parts[0];
-            const cg = parts.slice(1).join(' ');
-            out.push({ qq, cg });
-          }
+          if (parts.length >= 2) out.push({ qq: parts[0], cg: parts.slice(1).join(' ') });
         });
         return out;
       }
-
-      function vipListToText(list) {
-        return list.map(v => `${v.qq}, ${v.cg}`).join('\n');
-      }
-
+      function vipListToText(list) { return list.map(v => `${v.qq}, ${v.cg}`).join('\n'); }
       function isVip(qq, cg) {
         const nq = norm(qq), nc = norm(cg);
         return vipList.some(v => norm(v.qq) === nq && norm(v.cg) === nc);
@@ -305,6 +372,8 @@
         try { const c = JSON.parse(localStorage.getItem(CK) || 'null'); cart = Array.isArray(c) ? c : []; } catch (e) { cart = []; }
         try { const v = JSON.parse(localStorage.getItem(VK) || 'null'); vipList = Array.isArray(v) ? v : []; } catch (e) { vipList = []; }
         try { const t = JSON.parse(localStorage.getItem(TK) || 'null'); theme = t && typeof t === 'object' ? { ...DEFAULT_THEME, ...t } : { ...DEFAULT_THEME }; } catch (e) { theme = { ...DEFAULT_THEME }; }
+        try { guestCode = localStorage.getItem(GK) || DEFAULT_GUEST_CODE; } catch (e) { guestCode = DEFAULT_GUEST_CODE; }
+        try { adminCode = localStorage.getItem(AK) || DEFAULT_ADMIN_CODE; } catch (e) { adminCode = DEFAULT_ADMIN_CODE; }
         $('vipTextarea').value = vipListToText(vipList);
         $('vipCount').textContent = vipList.length;
         applyTheme();
@@ -315,22 +384,111 @@
         try { localStorage.setItem(CK, JSON.stringify(cart)); } catch (e) {}
       }
 
+      function enterGate() {
+        const val = $('gateInput').value.trim();
+        if (!val) { $('gateErr').textContent = '请先输入内容'; return; }
+        if (val === adminCode) {
+          role = 'admin';
+          $('gateErr').textContent = '';
+          $('gateSec').classList.add('hidden');
+          $('appShell').classList.remove('hidden');
+          $('adminNav').classList.remove('hidden');
+          showTab('admin');
+        } else if (val === guestCode) {
+          role = 'guest';
+          $('gateErr').textContent = '';
+          $('gateSec').classList.add('hidden');
+          $('appShell').classList.remove('hidden');
+          $('adminNav').classList.add('hidden');
+          showTab('shop');
+        } else {
+          $('gateErr').textContent = '输入有误';
+        }
+      }
+      $('gateEnterBtn').onclick = enterGate;
+      $('gateInput').onkeydown = (e) => { if (e.key === 'Enter') enterGate(); };
+      $('lockBtn').onclick = () => {
+        role = '';
+        $('gateInput').value = '';
+        $('gateErr').textContent = '';
+        $('appShell').classList.add('hidden');
+        $('gateSec').classList.remove('hidden');
+      };
+
       $('saveCfgBtn').onclick = () => {
         theme = {
           name: $('cfgName').value.trim() || DEFAULT_THEME.name,
+          greeting: $('cfgGreeting').value.trim() || DEFAULT_THEME.greeting,
           bg: $('cfgBg').value || DEFAULT_THEME.bg,
           surface: $('cfgSurface').value || DEFAULT_THEME.surface,
-          accent: $('cfgAccent').value || DEFAULT_THEME.accent
+          accent: $('cfgAccent').value || DEFAULT_THEME.accent,
+          secondary: $('cfgSecondary').value || DEFAULT_THEME.secondary
         };
         try { localStorage.setItem(TK, JSON.stringify(theme)); } catch (e) {}
         applyTheme();
-        tip('外观与网站名称已保存');
+        tip('外观与欢迎语已保存');
       };
       $('resetCfgBtn').onclick = () => {
         theme = { ...DEFAULT_THEME };
         try { localStorage.setItem(TK, JSON.stringify(theme)); } catch (e) {}
         applyTheme();
-        tip('已恢复默认外观');
+        tip('已恢复默认外观与欢迎语');
+      };
+      $('saveCodesBtn').onclick = () => {
+        const nextGuest = $('cfgGuestCode').value.trim();
+        const nextAdmin = $('cfgAdminCode').value.trim();
+        if (!nextGuest || !nextAdmin) { tip('两项口令都不能为空'); return; }
+        guestCode = nextGuest;
+        adminCode = nextAdmin;
+        try { localStorage.setItem(GK, guestCode); localStorage.setItem(AK, adminCode); } catch (e) {}
+        tip('口令已更新');
+      };
+
+      $('exportJsonBtn').onclick = () => {
+        const payload = { theme, guestCode, adminCode, vipList, items };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'siweishui-backup.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        tip('已导出备份文件');
+      };
+      $('importJsonInput').onchange = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        try {
+          const data = JSON.parse(await f.text());
+          if (data.theme && typeof data.theme === 'object') {
+            theme = { ...DEFAULT_THEME, ...data.theme };
+            localStorage.setItem(TK, JSON.stringify(theme));
+          }
+          if (typeof data.guestCode === 'string' && data.guestCode.trim()) {
+            guestCode = data.guestCode.trim();
+            localStorage.setItem(GK, guestCode);
+          }
+          if (typeof data.adminCode === 'string' && data.adminCode.trim()) {
+            adminCode = data.adminCode.trim();
+            localStorage.setItem(AK, adminCode);
+          }
+          if (Array.isArray(data.vipList)) {
+            vipList = data.vipList;
+            localStorage.setItem(VK, JSON.stringify(vipList));
+            $('vipTextarea').value = vipListToText(vipList);
+            $('vipCount').textContent = vipList.length;
+          }
+          if (Array.isArray(data.items)) {
+            items = data.items;
+            cart = cart.filter(id => items.some(x => x.id === id));
+            save();
+          }
+          applyTheme(); syncDatalists(); renderAdmin(); updateFab();
+          tip('备份导入成功');
+        } catch (err) {
+          tip('备份文件格式无效');
+        }
+        e.target.value = '';
       };
 
       $('saveVipBtn').onclick = () => {
@@ -349,6 +507,7 @@
       }
 
       function showTab(which) {
+        if (which === 'admin' && role !== 'admin') return;
         const isShop = which === 'shop';
         $('shopSec').classList.toggle('hidden', !isShop);
         $('adminSec').classList.toggle('hidden', isShop);
@@ -635,7 +794,7 @@
             <div class="card-body">
               <div class="card-title">${person}</div>
               <div class="card-sub">${cover.cat} · ${cover.grp} · ${photos}张</div>
-              <div class="card-sub" style="color:var(--accent);margin-top:6px;">点击进入逐套修改/删图 →</div>
+              <div class="card-sub" style="color:var(--secondary);margin-top:6px;">点击进入逐套修改/删图 →</div>
             </div>
           </div>`;
         }).join('') || '<div style="color:var(--muted);">还没有上架任何人物相册</div>';
@@ -660,7 +819,7 @@
       };
       $('clearAllBtn').onclick = () => { if (!confirm('确定清空全部人物相册？')) return; items = []; cart = []; adminEditPerson = ''; save(); syncDatalists(); renderAdmin(); updateFab(); };
 
-      load(); syncDatalists(); renderCats(); renderGrps(); renderShop(); updateFab();
+      load(); syncDatalists(); updateFab();
     })();
   </script>
 </body>
