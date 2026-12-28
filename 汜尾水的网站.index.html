@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K-POP 图包微店</title>
+  <style>
+    :root {
+      --bg: #0d0d11;
+      --surface: #15151c;
+      --border: #2b2b38;
+      --text: #f4f4f6;
+      --muted: #9c9cae;
+      --accent: #e11d48;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    header { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .brand { font-weight: 700; font-size: 16px; }
+    .nav { display: flex; gap: 8px; }
+    .btn { border: 1px solid #3a3a4b; background: #21212b; color: var(--text); padding: 8px 13px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+    .btn.active, .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .btn.danger { background: #3b1720; border-color: #7f1d1d; color: #fecaca; }
+    .btn.sm { padding: 5px 10px; font-size: 12px; }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 16px; }
+    .hidden { display: none !important; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+    .bar-label { font-size: 12px; color: var(--muted); min-width: 44px; }
+    input, select, textarea { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid #343446; background: var(--bg); color: var(--text); font-size: 14px; }
+    input[type="color"] { padding: 2px; height: 36px; cursor: pointer; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; padding-bottom: 92px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; cursor: pointer; transition: border-color .15s; }
+    .card:hover { border-color: #5a5a72; }
+    .card.picked { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .thumb { aspect-ratio: 3/4; background: #22222e; display: flex; align-items: center; justify-content: center; color: #b6b6c8; font-size: 13px; position: relative; overflow: hidden; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tag { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,.78); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+    .card-body { padding: 10px; }
+    .card-title { font-weight: 600; font-size: 14px; }
+    .card-sub { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .album-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+    .admin-grid { display: grid; grid-template-columns: 370px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 840px) { .admin-grid { grid-template-columns: 1fr; } }
+    .box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 15px; margin-bottom: 14px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: #b4b4c6; margin-bottom: 5px; }
+    .color-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .queue-item { display: flex; gap: 8px; align-items: center; background: var(--bg); border: 1px solid var(--border); padding: 6px; border-radius: 8px; margin-bottom: 8px; }
+    .queue-item img { width: 40px; height: 52px; object-fit: cover; border-radius: 4px; }
+    .edit-row { display: grid; grid-template-columns: 74px 1fr; gap: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 12px; align-items: start; }
+    .edit-thumb { width: 74px; height: 98px; border-radius: 6px; background: #22222e; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #a5a5b8; }
+    .edit-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .edit-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+    .fab { position: fixed; right: 16px; bottom: 16px; z-index: 30; border-radius: 999px; padding: 12px 18px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.74); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .modal { width: 100%; max-width: 460px; max-height: 88vh; overflow: auto; background: var(--surface); border: 1px solid #343446; border-radius: 12px; padding: 18px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .err { color: #fca5a5; font-size: 12px; margin-top: 4px; line-height: 1.4; }
+    .msg { position: fixed; top: 66px; left: 50%; transform: translateX(-50%); background: #262634; border: 1px solid #4d4d66; color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 13px; z-index: 80; }
+  </style>
+</head>
+<body>
+  <header>
+    <div id="siteBrand" class="brand">K-POP 图包微店</div>
+    <div class="nav">
+      <button id="tabShop" class="btn active" type="button">前台相册商城</button>
+      <button id="tabAdmin" class="btn" type="button">后台店主管理</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <!-- 前台 -->
+    <section id="shopSec">
+      <div class="box">
+        <div class="bar">
+          <input id="kw" type="text" placeholder="搜索人物、团体或套图编号（如 辛芷蕾、张元英、金泰亨、01）..." />
+        </div>
+        <div id="catBar" class="bar"></div>
+        <div id="grpBar" class="bar"></div>
+      </div>
+
+      <div id="albumsView">
+        <div id="albumGrid" class="grid"></div>
+      </div>
+
+      <div id="setsView" class="hidden">
+        <div class="album-head">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <button id="backToAlbums" class="btn" type="button">← 返回人物相册</button>
+            <div>
+              <div id="currentAlbumTitle" style="font-size:16px;font-weight:700;"></div>
+              <div id="currentAlbumMeta" class="card-sub"></div>
+            </div>
+          </div>
+          <span id="currentAlbumCount" class="card-sub"></span>
+        </div>
+        <div id="setsGrid" class="grid"></div>
+      </div>
+    </section>
+
+    <!-- 后台 -->
+    <section id="adminSec" class="hidden">
+      <div class="admin-grid">
+        <!-- 左侧：外观、老客名单、上传 -->
+        <div>
+          <div class="box">
+            <h3 style="margin-bottom:10px;">网站名称与外观</h3>
+            <div class="field">
+              <label>网站名称</label>
+              <input id="cfgName" type="text" placeholder="例如：小禾图包铺" />
+            </div>
+            <div class="color-row">
+              <div class="field">
+                <label>背景色</label>
+                <input id="cfgBg" type="color" value="#0d0d11" />
+              </div>
+              <div class="field">
+                <label>卡片底色</label>
+                <input id="cfgSurface" type="color" value="#15151c" />
+              </div>
+              <div class="field">
+                <label>强调色</label>
+                <input id="cfgAccent" type="color" value="#e11d48" />
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button id="saveCfgBtn" class="btn primary sm" type="button" style="flex:1;">保存外观</button>
+              <button id="resetCfgBtn" class="btn sm" type="button">恢复默认</button>
+            </div>
+          </div>
+
+          <div class="box">
+            <div class="row" style="margin-bottom:8px;">
+              <h3>老顾客白名单（<span id="vipCount">0</span> 人）</h3>
+            </div>
+            <div class="field">
+              <label>一行一个老客，格式：QQ号, 橙光ID（逗号或空格分隔）</label>
+              <textarea id="vipTextarea" rows="5" placeholder="123456789, 桃子气泡水&#10;987654321, 月落乌啼"></textarea>
+            </div>
+            <div class="card-sub" style="margin-bottom:8px;">结算时 QQ号 + 橙光ID 两项同时匹配可解锁 76 张；否则上限 66 张。</div>
+            <button id="saveVipBtn" class="btn primary sm" type="button" style="width:100%;">保存老顾客名单</button>
+          </div>
+
+          <div class="box">
+            <h3 style="margin-bottom:12px;">按「人物相册」批量上传</h3>
+            <div class="field">
+              <label>1. 大类</label>
+              <select id="bCat">
+                <option value="男团">男团</option>
+                <option value="女团">女团</option>
+                <option value="solo/影视">solo/影视</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>2. 团体 / 分类</label>
+              <input id="bGrp" list="grpOptions" type="text" value="BTS" placeholder="如 BTS、SEVENTEEN、IVE、华语女演员" />
+              <datalist id="grpOptions"></datalist>
+            </div>
+            <div class="field">
+              <label>3. 人物相册名称</label>
+              <input id="bPerson" list="personOptions" type="text" placeholder="如 金泰亨、张元英、周子瑜、辛芷蕾" />
+              <datalist id="personOptions"></datalist>
+            </div>
+            <div class="field">
+              <label>4. 默认每套包含张数</label>
+              <input id="bCnt" type="number" min="1" value="4" />
+            </div>
+            <div class="field">
+              <label>5. 批量选择预览图（自动用文件名作套图名）</label>
+              <input id="bFiles" type="file" accept="image/*" multiple />
+            </div>
+            <div id="queueBox"></div>
+            <button id="bPublish" class="btn primary" type="button" style="width:100%;margin-top:8px;">一键存入该人物相册</button>
+          </div>
+        </div>
+
+        <!-- 右侧：相册管理 -->
+        <div class="box">
+          <div id="adminAlbumsView">
+            <div class="row">
+              <h3>人物相册管理（<span id="adminPersonCnt">0</span> 人 / <span id="adminSetCnt">0</span> 套）</h3>
+              <button id="clearAllBtn" class="btn danger sm" type="button">清空全部</button>
+            </div>
+            <div id="adminGrid" class="grid" style="padding-bottom:0;"></div>
+          </div>
+
+          <div id="adminDetailView" class="hidden">
+            <div class="row">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <button id="backAdminAlbums" class="btn sm" type="button">← 返回相册列表</button>
+                <h3 id="editAlbumHeading">管理相册</h3>
+              </div>
+              <button id="deleteWholeAlbumBtn" class="btn danger sm" type="button">删除整本相册</button>
+            </div>
+            <div id="adminDetailList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <button id="cartFab" class="btn primary fab" type="button">购物车 · <span id="fabText">0套 / 0张</span></button>
+
+  <!-- 购物车 -->
+  <div id="cartBg" class="modal-bg hidden">
+    <div class="modal">
+      <div class="row"><strong>购物车</strong><button id="closeCart" class="btn sm" type="button">关闭</button></div>
+      <div id="cartList"></div>
+      <div class="row" style="margin-top:14px;">
+        <span id="cartSum">共 0 套 / 0 张</span>
+        <button id="goInfoBtn" class="btn primary" type="button">填写信息并生成清单</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 顾客信息与老客校验 -->
+  <div id="infoBg" class="modal-bg hidden">
+    <div class="modal">
+      <div class="row"><strong>填写下单信息（自动校验老客额度）</strong><button id="closeInfo" class="btn sm" type="button">关闭</button></div>
+      <div class="card-sub" style="margin-bottom:10px;">老顾客（QQ号 + 橙光ID 同时匹配）上限 76 张；新顾客上限 66 张。</div>
+      <div class="field"><label>QQ 号</label><input id="inQQ" type="text" /><div id="eQQ" class="err"></div></div>
+      <div class="field"><label>QQ 名称</label><input id="inQQN" type="text" /><div id="eQQN" class="err"></div></div>
+      <div class="field"><label>橙光 ID 名称</label><input id="inCG" type="text" /><div id="eCG" class="err"></div></div>
+      <div id="limitErr" class="err" style="margin-top:6px;"></div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px;">
+        <button id="makeOrderBtn" class="btn primary" type="button">校验并生成购物清单</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 清单结果 -->
+  <div id="resBg" class="modal-bg hidden">
+    <div class="modal">
+      <div class="row"><strong>购物清单</strong><button id="closeRes" class="btn sm" type="button">关闭</button></div>
+      <textarea id="resText" rows="12" readonly></textarea>
+      <div class="row" style="justify-content:flex-end;margin-top:12px;">
+        <button id="copyResBtn" class="btn primary" type="button">一键复制</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="msg hidden"></div>
+
+  <script>
+    (function () {
+      const PK = 'kpop_album_items_v1', CK = 'kpop_album_cart_v1', IK = 'kpop_album_info_v1';
+      const VK = 'kpop_vip_list_v1', TK = 'kpop_site_theme_v1';
+      const DEFAULT_THEME = { name: 'K-POP 图包微店', bg: '#0d0d11', surface: '#15151c', accent: '#e11d48' };
+      const SEED = [
+        { id: 's1', name: '金泰亨 01', cat: '男团', grp: 'BTS', person: '金泰亨', cnt: 4, img: '' },
+        { id: 's2', name: '金泰亨 02', cat: '男团', grp: 'BTS', person: '金泰亨', cnt: 5, img: '' },
+        { id: 's3', name: '张元英 01', cat: '女团', grp: 'IVE', person: '张元英', cnt: 4, img: '' },
+        { id: 's4', name: '周子瑜 01', cat: '女团', grp: 'TWICE', person: '周子瑜', cnt: 3, img: '' },
+        { id: 's5', name: '辛芷蕾 01', cat: 'solo/影视', grp: '华语女演员', person: '辛芷蕾', cnt: 6, img: '' }
+      ];
+      let items = [], cart = [], vipList = [], theme = { ...DEFAULT_THEME };
+      let cat = '全部', grp = '全部', activePerson = '', adminEditPerson = '', queue = [];
+
+      const $ = (id) => document.getElementById(id);
+      const tip = (s) => { const t = $('toast'); t.textContent = s; t.classList.remove('hidden'); clearTimeout(tip._t); tip._t = setTimeout(() => t.classList.add('hidden'), 2000); };
+      const norm = (s) => String(s || '').trim().toLowerCase();
+      const readDataURL = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+
+      function applyTheme() {
+        const root = document.documentElement;
+        root.style.setProperty('--bg', theme.bg || DEFAULT_THEME.bg);
+        root.style.setProperty('--surface', theme.surface || DEFAULT_THEME.surface);
+        root.style.setProperty('--accent', theme.accent || DEFAULT_THEME.accent);
+        const siteName = theme.name || DEFAULT_THEME.name;
+        $('siteBrand').textContent = siteName;
+        document.title = siteName;
+        $('cfgName').value = siteName;
+        $('cfgBg').value = theme.bg || DEFAULT_THEME.bg;
+        $('cfgSurface').value = theme.surface || DEFAULT_THEME.surface;
+        $('cfgAccent').value = theme.accent || DEFAULT_THEME.accent;
+      }
+
+      function parseVipText(text) {
+        const lines = String(text || '').split(/\r?\n/);
+        const out = [];
+        lines.forEach(line => {
+          const clean = line.trim();
+          if (!clean) return;
+          const parts = clean.split(/[,，\t]+|\s+/).map(s => s.trim()).filter(Boolean);
+          if (parts.length >= 2) {
+            const qq = parts[0];
+            const cg = parts.slice(1).join(' ');
+            out.push({ qq, cg });
+          }
+        });
+        return out;
+      }
+
+      function vipListToText(list) {
+        return list.map(v => `${v.qq}, ${v.cg}`).join('\n');
+      }
+
+      function isVip(qq, cg) {
+        const nq = norm(qq), nc = norm(cg);
+        return vipList.some(v => norm(v.qq) === nq && norm(v.cg) === nc);
+      }
+
+      function load() {
+        try { const p = JSON.parse(localStorage.getItem(PK) || 'null'); items = Array.isArray(p) ? p : SEED.slice(); } catch (e) { items = SEED.slice(); }
+        try { const c = JSON.parse(localStorage.getItem(CK) || 'null'); cart = Array.isArray(c) ? c : []; } catch (e) { cart = []; }
+        try { const v = JSON.parse(localStorage.getItem(VK) || 'null'); vipList = Array.isArray(v) ? v : []; } catch (e) { vipList = []; }
+        try { const t = JSON.parse(localStorage.getItem(TK) || 'null'); theme = t && typeof t === 'object' ? { ...DEFAULT_THEME, ...t } : { ...DEFAULT_THEME }; } catch (e) { theme = { ...DEFAULT_THEME }; }
+        $('vipTextarea').value = vipListToText(vipList);
+        $('vipCount').textContent = vipList.length;
+        applyTheme();
+      }
+
+      function save() {
+        try { localStorage.setItem(PK, JSON.stringify(items)); } catch (e) { tip('图片太多超出本地存储上限'); }
+        try { localStorage.setItem(CK, JSON.stringify(cart)); } catch (e) {}
+      }
+
+      $('saveCfgBtn').onclick = () => {
+        theme = {
+          name: $('cfgName').value.trim() || DEFAULT_THEME.name,
+          bg: $('cfgBg').value || DEFAULT_THEME.bg,
+          surface: $('cfgSurface').value || DEFAULT_THEME.surface,
+          accent: $('cfgAccent').value || DEFAULT_THEME.accent
+        };
+        try { localStorage.setItem(TK, JSON.stringify(theme)); } catch (e) {}
+        applyTheme();
+        tip('外观与网站名称已保存');
+      };
+      $('resetCfgBtn').onclick = () => {
+        theme = { ...DEFAULT_THEME };
+        try { localStorage.setItem(TK, JSON.stringify(theme)); } catch (e) {}
+        applyTheme();
+        tip('已恢复默认外观');
+      };
+
+      $('saveVipBtn').onclick = () => {
+        vipList = parseVipText($('vipTextarea').value);
+        try { localStorage.setItem(VK, JSON.stringify(vipList)); } catch (e) {}
+        $('vipCount').textContent = vipList.length;
+        $('vipTextarea').value = vipListToText(vipList);
+        tip(`已保存 ${vipList.length} 位老顾客`);
+      };
+
+      function syncDatalists() {
+        const grps = [...new Set(items.map(x => x.grp).filter(Boolean))];
+        const persons = [...new Set(items.map(x => x.person).filter(Boolean))];
+        $('grpOptions').innerHTML = grps.map(g => `<option value="${g}">`).join('');
+        $('personOptions').innerHTML = persons.map(p => `<option value="${p}">`).join('');
+      }
+
+      function showTab(which) {
+        const isShop = which === 'shop';
+        $('shopSec').classList.toggle('hidden', !isShop);
+        $('adminSec').classList.toggle('hidden', isShop);
+        $('tabShop').classList.toggle('active', isShop);
+        $('tabAdmin').classList.toggle('active', !isShop);
+        $('cartFab').classList.toggle('hidden', !isShop);
+        if (isShop) { renderCats(); renderGrps(); renderShop(); } else { syncDatalists(); renderAdmin(); }
+      }
+      $('tabShop').onclick = () => showTab('shop');
+      $('tabAdmin').onclick = () => showTab('admin');
+
+      function renderCats() {
+        const cats = ['全部', '男团', '女团', 'solo/影视'];
+        $('catBar').innerHTML = '<span class="bar-label">大类</span>' + cats.map(c =>
+          `<button class="btn sm ${cat === c ? 'active' : ''}" data-c="${c}" type="button">${c}</button>`
+        ).join('');
+        $('catBar').querySelectorAll('button').forEach(b => b.onclick = () => {
+          cat = b.dataset.c; grp = '全部'; activePerson = ''; renderCats(); renderGrps(); renderShop();
+        });
+      }
+      function renderGrps() {
+        const set = new Set(items.filter(x => cat === '全部' || x.cat === cat).map(x => x.grp).filter(Boolean));
+        $('grpBar').innerHTML = '<span class="bar-label">团体</span>' + ['全部', ...set].map(g =>
+          `<button class="btn sm ${grp === g ? 'active' : ''}" data-g="${g}" type="button">${g}</button>`
+        ).join('');
+        $('grpBar').querySelectorAll('button').forEach(b => b.onclick = () => {
+          grp = b.dataset.g; activePerson = ''; renderGrps(); renderShop();
+        });
+      }
+
+      function getFilteredSets() {
+        const q = $('kw').value.trim().toLowerCase();
+        return items.filter(x =>
+          (cat === '全部' || x.cat === cat) &&
+          (grp === '全部' || x.grp === grp) &&
+          (!q || `${x.person} ${x.name} ${x.grp} ${x.cat}`.toLowerCase().includes(q))
+        );
+      }
+
+      function renderShop() {
+        const filtered = getFilteredSets();
+        if (activePerson && !filtered.some(x => x.person === activePerson)) activePerson = '';
+
+        if (activePerson) {
+          const personSets = filtered.filter(x => x.person === activePerson);
+          $('albumsView').classList.add('hidden');
+          $('setsView').classList.remove('hidden');
+          const first = personSets[0];
+          $('currentAlbumTitle').textContent = `${activePerson} · 人物相册`;
+          $('currentAlbumMeta').textContent = `${first.cat} · ${first.grp}`;
+          const totalPhotos = personSets.reduce((a, b) => a + (+b.cnt || 0), 0);
+          $('currentAlbumCount').textContent = `共 ${personSets.length} 套 / ${totalPhotos} 张`;
+          $('setsGrid').innerHTML = personSets.map(x => {
+            const picked = cart.includes(x.id);
+            return `<div class="card ${picked ? 'picked' : ''}" data-id="${x.id}">
+              <div class="thumb">${x.img ? `<img src="${x.img}" alt="">` : x.name}<span class="tag">${x.cnt}张</span></div>
+              <div class="card-body">
+                <div class="card-title">${x.name}</div>
+                <div class="card-sub">${picked ? '已加购（点击移出）' : '+ 加入购物车'}</div>
+              </div>
+            </div>`;
+          }).join('');
+          $('setsGrid').querySelectorAll('.card').forEach(el => el.onclick = () => {
+            const id = el.dataset.id;
+            cart = cart.includes(id) ? cart.filter(i => i !== id) : [...cart, id];
+            save(); updateFab(); renderShop();
+          });
+          return;
+        }
+
+        $('setsView').classList.add('hidden');
+        $('albumsView').classList.remove('hidden');
+        const map = new Map();
+        filtered.forEach(x => {
+          const key = x.person || '未分人物';
+          if (!map.has(key)) map.set(key, []);
+          map.get(key).push(x);
+        });
+        const albums = [...map.entries()];
+        $('albumGrid').innerHTML = albums.length ? albums.map(([person, list]) => {
+          const cover = list.find(x => x.img) || list[0];
+          const photos = list.reduce((a, b) => a + (+b.cnt || 0), 0);
+          const pickedCount = list.filter(x => cart.includes(x.id)).length;
+          return `<div class="card ${pickedCount ? 'picked' : ''}" data-person="${person}">
+            <div class="thumb">${cover && cover.img ? `<img src="${cover.img}" alt="">` : person}<span class="tag">${list.length}套</span></div>
+            <div class="card-body">
+              <div class="card-title">${person}</div>
+              <div class="card-sub">${cover.cat} · ${cover.grp} · ${photos}张${pickedCount ? ` · 已选${pickedCount}套` : ''}</div>
+            </div>
+          </div>`;
+        }).join('') : '<div style="color:var(--muted);">没有符合条件的人物相册</div>';
+        $('albumGrid').querySelectorAll('.card').forEach(el => el.onclick = () => {
+          activePerson = el.dataset.person;
+          renderShop();
+        });
+      }
+      $('backToAlbums').onclick = () => { activePerson = ''; renderShop(); };
+      $('kw').oninput = () => { activePerson = ''; renderShop(); };
+
+      function updateFab() {
+        const picked = items.filter(x => cart.includes(x.id));
+        const sum = picked.reduce((a, b) => a + (+b.cnt || 0), 0);
+        $('fabText').textContent = `${picked.length}套 / ${sum}张`;
+        $('cartSum').textContent = `共 ${picked.length} 套 / ${sum} 张`;
+        $('cartList').innerHTML = picked.length ? picked.map(x =>
+          `<div class="row" style="background:var(--bg);padding:8px;border-radius:8px;"><div><strong>${x.person} · ${x.name}</strong><div class="card-sub">${x.grp} · ${x.cnt}张</div></div><button class="btn danger sm" data-rm="${x.id}" type="button">移除</button></div>`
+        ).join('') : '<div class="card-sub">购物车为空</div>';
+        $('cartList').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
+          cart = cart.filter(i => i !== b.dataset.rm); save(); updateFab(); renderShop();
+        });
+      }
+
+      $('cartFab').onclick = () => { updateFab(); $('cartBg').classList.remove('hidden'); };
+      $('closeCart').onclick = () => $('cartBg').classList.add('hidden');
+      $('goInfoBtn').onclick = () => {
+        if (!cart.length) { tip('请先选图包'); return; }
+        try { const saved = JSON.parse(localStorage.getItem(IK) || '{}'); $('inQQ').value = saved.qq || ''; $('inQQN').value = saved.qqn || ''; $('inCG').value = saved.cg || ''; } catch (e) {}
+        $('eQQ').textContent = $('eQQN').textContent = $('eCG').textContent = $('limitErr').textContent = '';
+        $('infoBg').classList.remove('hidden');
+      };
+      $('closeInfo').onclick = () => $('infoBg').classList.add('hidden');
+      $('makeOrderBtn').onclick = () => {
+        const qq = $('inQQ').value.trim(), qqn = $('inQQN').value.trim(), cg = $('inCG').value.trim();
+        $('eQQ').textContent = qq ? '' : '请填写 QQ 号';
+        $('eQQN').textContent = qqn ? '' : '请填写 QQ 名称';
+        $('eCG').textContent = cg ? '' : '请填写橙光 ID 名称';
+        $('limitErr').textContent = '';
+        if (!qq || !qqn || !cg) return;
+
+        const picked = items.filter(x => cart.includes(x.id));
+        const sum = picked.reduce((a, b) => a + (+b.cnt || 0), 0);
+        const vip = isVip(qq, cg);
+        const limit = vip ? 76 : 66;
+        if (sum > limit) {
+          $('limitErr').textContent = `当前识别为${vip ? '老顾客（上限 76 张）' : '新顾客（上限 66 张）'}，您已选 ${sum} 张，超出 ${sum - limit} 张，请先返回购物车删减后再生成清单。`;
+          return;
+        }
+
+        try { localStorage.setItem(IK, JSON.stringify({ qq, qqn, cg })); } catch (e) {}
+        $('resText').value = [
+          `【${theme.name || DEFAULT_THEME.name} · 购物清单】`,
+          `客户档位：${vip ? '老顾客（上限76张）' : '新顾客（上限66张）'}`,
+          `QQ号：${qq}`,
+          `QQ名称：${qqn}`,
+          `橙光ID：${cg}`,
+          '----------------',
+          ...picked.map((x, i) => `${i + 1}. [${x.person}] ${x.name}（${x.cat}·${x.grp}）- ${x.cnt}张`),
+          '----------------',
+          `合计：${picked.length}套 / ${sum}张`
+        ].join('\n');
+        $('infoBg').classList.add('hidden'); $('cartBg').classList.add('hidden'); $('resBg').classList.remove('hidden');
+      };
+      $('closeRes').onclick = () => $('resBg').classList.add('hidden');
+      $('copyResBtn').onclick = () => { navigator.clipboard?.writeText($('resText').value); tip('已复制清单'); };
+
+      $('bFiles').onchange = async (e) => {
+        const files = [...(e.target.files || [])];
+        const def = Math.max(1, +$('bCnt').value || 4);
+        for (const f of files) {
+          const data = await readDataURL(f);
+          queue.push({ name: f.name.replace(/\.[^.]+$/, ''), cnt: def, img: data });
+        }
+        renderQueue(); e.target.value = '';
+      };
+      function renderQueue() {
+        $('queueBox').innerHTML = queue.map((q, i) =>
+          `<div class="queue-item"><img src="${q.img}" alt=""><input data-i="${i}" class="qn" value="${q.name}"><input data-i="${i}" class="qc" type="number" min="1" value="${q.cnt}" style="width:68px;"><button class="btn danger sm" data-del="${i}" type="button">删</button></div>`
+        ).join('');
+        $('queueBox').querySelectorAll('.qn').forEach(inp => inp.oninput = () => { queue[inp.dataset.i].name = inp.value; });
+        $('queueBox').querySelectorAll('.qc').forEach(inp => inp.oninput = () => { queue[inp.dataset.i].cnt = Math.max(1, +inp.value || 1); });
+        $('queueBox').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { queue.splice(+b.dataset.del, 1); renderQueue(); });
+      }
+      $('bPublish').onclick = () => {
+        const person = $('bPerson').value.trim();
+        if (!person) { tip('请先填人物相册名称'); return; }
+        if (!queue.length) { tip('请先选择预览图'); return; }
+        const c = $('bCat').value, g = $('bGrp').value.trim() || '未分类';
+        const added = queue.map((q, idx) => ({ id: Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 6), name: q.name || '未命名', cat: c, grp: g, person, cnt: q.cnt, img: q.img }));
+        items = [...added, ...items];
+        queue = []; renderQueue(); save(); syncDatalists(); renderAdmin(); tip(`已为「${person}」存入 ${added.length} 套`);
+      };
+
+      function renderAdmin() {
+        const map = new Map();
+        items.forEach(x => {
+          const k = x.person || '未分人物';
+          if (!map.has(k)) map.set(k, []);
+          map.get(k).push(x);
+        });
+        $('adminPersonCnt').textContent = map.size;
+        $('adminSetCnt').textContent = items.length;
+
+        if (adminEditPerson && map.has(adminEditPerson)) {
+          $('adminAlbumsView').classList.add('hidden');
+          $('adminDetailView').classList.remove('hidden');
+          const list = map.get(adminEditPerson);
+          const photos = list.reduce((a, b) => a + (+b.cnt || 0), 0);
+          $('editAlbumHeading').textContent = `${adminEditPerson}（${list.length} 套 / ${photos} 张）`;
+
+          $('adminDetailList').innerHTML = list.map(x => `
+            <div class="edit-row" data-id="${x.id}">
+              <div>
+                <div class="edit-thumb">${x.img ? `<img src="${x.img}" alt="">` : '无预览图'}</div>
+                <label class="btn sm" style="width:100%;margin-top:6px;text-align:center;display:block;">
+                  换图
+                  <input type="file" accept="image/*" class="rep-img hidden" />
+                </label>
+              </div>
+              <div>
+                <div class="edit-fields">
+                  <div>
+                    <label class="card-sub">套图名称</label>
+                    <input class="ed-name" value="${x.name.replace(/"/g, '&quot;')}" />
+                  </div>
+                  <div>
+                    <label class="card-sub">张数</label>
+                    <input class="ed-cnt" type="number" min="1" value="${x.cnt}" />
+                  </div>
+                  <div>
+                    <label class="card-sub">大类</label>
+                    <select class="ed-cat">
+                      <option value="男团" ${x.cat === '男团' ? 'selected' : ''}>男团</option>
+                      <option value="女团" ${x.cat === '女团' ? 'selected' : ''}>女团</option>
+                      <option value="solo/影视" ${x.cat === 'solo/影视' ? 'selected' : ''}>solo/影视</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="card-sub">团体</label>
+                    <input class="ed-grp" value="${(x.grp || '').replace(/"/g, '&quot;')}" />
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end;">
+                  <button class="btn primary sm save-one" type="button">保存本套</button>
+                  <button class="btn danger sm del-one" type="button">单独删除</button>
+                </div>
+              </div>
+            </div>
+          `).join('');
+
+          $('adminDetailList').querySelectorAll('.edit-row').forEach(row => {
+            const id = row.dataset.id;
+            const target = items.find(i => i.id === id);
+            let pendingImg = target ? target.img : '';
+
+            row.querySelector('.rep-img').onchange = async (e) => {
+              const f = e.target.files?.[0];
+              if (!f) return;
+              pendingImg = await readDataURL(f);
+              row.querySelector('.edit-thumb').innerHTML = `<img src="${pendingImg}" alt="">`;
+              tip('预览图已替换，点「保存本套」生效');
+            };
+
+            row.querySelector('.save-one').onclick = () => {
+              if (!target) return;
+              target.name = row.querySelector('.ed-name').value.trim() || target.name;
+              target.cnt = Math.max(1, +row.querySelector('.ed-cnt').value || 1);
+              target.cat = row.querySelector('.ed-cat').value;
+              target.grp = row.querySelector('.ed-grp').value.trim() || '未分类';
+              target.img = pendingImg;
+              save(); syncDatalists(); renderAdmin(); updateFab();
+              tip(`已保存「${target.name}」`);
+            };
+
+            row.querySelector('.del-one').onclick = () => {
+              if (!confirm(`确定单独删除「${target?.name || '该套图'}」吗？`)) return;
+              items = items.filter(i => i.id !== id);
+              cart = cart.filter(cid => cid !== id);
+              if (!items.some(i => i.person === adminEditPerson)) adminEditPerson = '';
+              save(); syncDatalists(); renderAdmin(); updateFab();
+              tip('已单独删除该套预览图');
+            };
+          });
+          return;
+        }
+
+        adminEditPerson = '';
+        $('adminDetailView').classList.add('hidden');
+        $('adminAlbumsView').classList.remove('hidden');
+        $('adminGrid').innerHTML = [...map.entries()].map(([person, list]) => {
+          const cover = list.find(x => x.img) || list[0];
+          const photos = list.reduce((a, b) => a + (+b.cnt || 0), 0);
+          return `<div class="card" data-person="${person}">
+            <div class="thumb">${cover && cover.img ? `<img src="${cover.img}" alt="">` : person}<span class="tag">${list.length}套</span></div>
+            <div class="card-body">
+              <div class="card-title">${person}</div>
+              <div class="card-sub">${cover.cat} · ${cover.grp} · ${photos}张</div>
+              <div class="card-sub" style="color:var(--accent);margin-top:6px;">点击进入逐套修改/删图 →</div>
+            </div>
+          </div>`;
+        }).join('') || '<div style="color:var(--muted);">还没有上架任何人物相册</div>';
+
+        $('adminGrid').querySelectorAll('.card').forEach(el => el.onclick = () => {
+          adminEditPerson = el.dataset.person;
+          renderAdmin();
+        });
+      }
+
+      $('backAdminAlbums').onclick = () => { adminEditPerson = ''; renderAdmin(); };
+      $('deleteWholeAlbumBtn').onclick = () => {
+        if (!adminEditPerson) return;
+        if (!confirm(`确定删除整本「${adminEditPerson}」相册吗？里面所有套图都会被移除。`)) return;
+        const delIds = new Set(items.filter(i => i.person === adminEditPerson).map(i => i.id));
+        items = items.filter(i => i.person !== adminEditPerson);
+        cart = cart.filter(id => !delIds.has(id));
+        const removedName = adminEditPerson;
+        adminEditPerson = '';
+        save(); syncDatalists(); renderAdmin(); updateFab();
+        tip(`已删除「${removedName}」整本相册`);
+      };
+      $('clearAllBtn').onclick = () => { if (!confirm('确定清空全部人物相册？')) return; items = []; cart = []; adminEditPerson = ''; save(); syncDatalists(); renderAdmin(); updateFab(); };
+
+      load(); syncDatalists(); renderCats(); renderGrps(); renderShop(); updateFab();
+    })();
+  </script>
+</body>
+</html>
