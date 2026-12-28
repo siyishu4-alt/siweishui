@@ -1,0 +1,13 @@
+{
+  "theme": {
+    "name": "每天空腹一杯水-汜尾水の素材铺",
+    "greeting": "欢迎来到汜尾水的素材小铺",
+    "bg": "#211D25",
+    "surface": "#382E3D",
+    "accent": "#66506F",
+    "secondary": "#806B85"
+  },
+  "guestCode": "888",
+  "adminCode": "汜尾水发大财了",
+  "vipList": []
+}
