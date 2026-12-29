@@ -199,7 +199,7 @@
             </div>
 
             <div class="box">
-              <h3 style="margin-bottom:12px;">按「人物相册」批量上传</h3>
+              <h3 style="margin-bottom:8px;">按「人物相册」批量上传</h3><div class="card-sub" style="margin-bottom:12px;">云端状态：配置 Supabase 后，上传的预览图会同步给所有顾客设备。</div>
               <div class="field">
                 <label>1. 大类</label>
                 <select id="bCat">
@@ -298,6 +298,8 @@
 
   <div id="toast" class="msg hidden"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
   <script>
     (function () {
       const PK = 'kpop_album_items_v1', CK = 'kpop_album_cart_v1', IK = 'kpop_album_info_v1';
@@ -325,6 +327,42 @@
       let cat = '全部', grp = '全部', activePerson = '', adminEditPerson = '', queue = [];
 
       const $ = (id) => document.getElementById(id);
+      const cloudConfigured = window.SIWEI_SUPABASE_URL && !window.SIWEI_SUPABASE_URL.startsWith('YOUR_') && window.SIWEI_SUPABASE_KEY && !window.SIWEI_SUPABASE_KEY.startsWith('YOUR_');
+      const cloud = cloudConfigured && window.supabase ? window.supabase.createClient(window.SIWEI_SUPABASE_URL, window.SIWEI_SUPABASE_KEY) : null;
+      let cloudBusy = false;
+      async function cloudLoad() {
+        if (!cloud) return;
+        const { data, error } = await cloud.from('archive_sets').select('*').order('created_at', { ascending: false });
+        if (error) throw error;
+        items = (data || []).map(x => ({ id:x.id, name:x.name, cat:x.cat, grp:x.grp, person:x.person, cnt:x.cnt, image_path:x.image_path, img:x.image_path ? cloud.storage.from('archive-images').getPublicUrl(x.image_path).data.publicUrl : '' }));
+        saveLocalOnly(); syncDatalists(); renderAdmin(); renderShop(); updateFab();
+      }
+      function saveLocalOnly() {
+        try { localStorage.setItem(PK, JSON.stringify(items)); } catch (e) {}
+        try { localStorage.setItem(CK, JSON.stringify(cart)); } catch (e) {}
+      }
+      async function cloudUpsert(item) {
+        if (!cloud) return;
+        const imagePath = item.image_path || (item.img && item.img.startsWith('http') ? item.img.split('/archive-images/')[1]?.split('?')[0] : null);
+        const row = { id:item.id, name:item.name, cat:item.cat, grp:item.grp, person:item.person, cnt:+item.cnt || 1, image_path:imagePath || null, updated_at:new Date().toISOString() };
+        const { error } = await cloud.from('archive_sets').upsert(row);
+        if (error) throw error;
+      }
+      async function cloudDelete(ids) {
+        if (!cloud || !ids.length) return;
+        const { error } = await cloud.from('archive_sets').delete().in('id', ids);
+        if (error) throw error;
+      }
+      async function uploadPreview(dataUrl, filename) {
+        if (!cloud) throw new Error('请先在 config.js 填写 Supabase 连接信息');
+        const res = await fetch(dataUrl); const blob = await res.blob();
+        const ext = (filename.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg';
+        const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+        const { error } = await cloud.storage.from('archive-images').upload(path, blob, { upsert:false, contentType:blob.type || 'image/jpeg' });
+        if (error) throw error;
+        return { path, url:cloud.storage.from('archive-images').getPublicUrl(path).data.publicUrl };
+      }
+      if (!cloud) console.warn('Supabase 尚未配置：当前使用本地预览模式。');
       const tip = (s) => { const t = $('toast'); t.textContent = s; t.classList.remove('hidden'); clearTimeout(tip._t); tip._t = setTimeout(() => t.classList.add('hidden'), 2000); };
       const norm = (s) => String(s || '').trim().toLowerCase();
       const readDataURL = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
@@ -380,8 +418,10 @@
       }
 
       function save() {
-        try { localStorage.setItem(PK, JSON.stringify(items)); } catch (e) { tip('图片太多超出本地存储上限'); }
-        try { localStorage.setItem(CK, JSON.stringify(cart)); } catch (e) {}
+        saveLocalOnly();
+        if (cloud && !cloudBusy) {
+          Promise.all(items.map(x => cloudUpsert(x))).catch(e => tip('云端同步失败：' + (e.message || '请检查 Supabase 配置')));
+        }
       }
 
       function enterGate() {
@@ -680,14 +720,24 @@
         $('queueBox').querySelectorAll('.qc').forEach(inp => inp.oninput = () => { queue[inp.dataset.i].cnt = Math.max(1, +inp.value || 1); });
         $('queueBox').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { queue.splice(+b.dataset.del, 1); renderQueue(); });
       }
-      $('bPublish').onclick = () => {
+      $('bPublish').onclick = async () => {
         const person = $('bPerson').value.trim();
         if (!person) { tip('请先填人物相册名称'); return; }
         if (!queue.length) { tip('请先选择预览图'); return; }
+        if (!cloud) { tip('先配置 config.js 中的 Supabase URL 和 Publishable key'); return; }
         const c = $('bCat').value, g = $('bGrp').value.trim() || '未分类';
-        const added = queue.map((q, idx) => ({ id: Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 6), name: q.name || '未命名', cat: c, grp: g, person, cnt: q.cnt, img: q.img }));
-        items = [...added, ...items];
-        queue = []; renderQueue(); save(); syncDatalists(); renderAdmin(); tip(`已为「${person}」存入 ${added.length} 套`);
+        const btn = $('bPublish'); btn.disabled = true; btn.textContent = '正在上传云端…';
+        try {
+          const added = [];
+          for (const q of queue) {
+            const uploaded = await uploadPreview(q.img, q.name || 'preview.jpg');
+            const item = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 9), name: q.name || '未命名', cat:c, grp:g, person, cnt:q.cnt, img:uploaded.url, image_path:uploaded.path };
+            await cloudUpsert(item); added.push(item);
+          }
+          items = [...added, ...items]; queue = []; renderQueue(); saveLocalOnly(); syncDatalists(); renderAdmin(); renderShop();
+          tip(`已上传云端：${added.length} 套，顾客端可读取`);
+        } catch (e) { tip('上传失败：' + (e.message || '请检查 Supabase 设置')); }
+        finally { btn.disabled = false; btn.textContent = '一键存入该人物相册'; }
       };
 
       function renderAdmin() {
@@ -760,13 +810,16 @@
               tip('预览图已替换，点「保存本套」生效');
             };
 
-            row.querySelector('.save-one').onclick = () => {
+            row.querySelector('.save-one').onclick = async () => {
               if (!target) return;
               target.name = row.querySelector('.ed-name').value.trim() || target.name;
               target.cnt = Math.max(1, +row.querySelector('.ed-cnt').value || 1);
               target.cat = row.querySelector('.ed-cat').value;
               target.grp = row.querySelector('.ed-grp').value.trim() || '未分类';
-              target.img = pendingImg;
+              if (pendingImg && pendingImg.startsWith('data:image/')) {
+                try { const up = await uploadPreview(pendingImg, target.name || 'preview.jpg'); target.img = up.url; target.image_path = up.path; }
+                catch (e) { tip('替换图片上传失败：' + e.message); return; }
+              } else { target.img = pendingImg; }
               save(); syncDatalists(); renderAdmin(); updateFab();
               tip(`已保存「${target.name}」`);
             };
@@ -774,6 +827,7 @@
             row.querySelector('.del-one').onclick = () => {
               if (!confirm(`确定单独删除「${target?.name || '该套图'}」吗？`)) return;
               items = items.filter(i => i.id !== id);
+              cloudDelete([id]).catch(e => tip('云端删除失败：' + e.message));
               cart = cart.filter(cid => cid !== id);
               if (!items.some(i => i.person === adminEditPerson)) adminEditPerson = '';
               save(); syncDatalists(); renderAdmin(); updateFab();
@@ -811,15 +865,17 @@
         if (!confirm(`确定删除整本「${adminEditPerson}」相册吗？里面所有套图都会被移除。`)) return;
         const delIds = new Set(items.filter(i => i.person === adminEditPerson).map(i => i.id));
         items = items.filter(i => i.person !== adminEditPerson);
+        cloudDelete([...delIds]).catch(e => tip('云端删除失败：' + e.message));
         cart = cart.filter(id => !delIds.has(id));
         const removedName = adminEditPerson;
         adminEditPerson = '';
         save(); syncDatalists(); renderAdmin(); updateFab();
         tip(`已删除「${removedName}」整本相册`);
       };
-      $('clearAllBtn').onclick = () => { if (!confirm('确定清空全部人物相册？')) return; items = []; cart = []; adminEditPerson = ''; save(); syncDatalists(); renderAdmin(); updateFab(); };
+      $('clearAllBtn').onclick = () => { if (!confirm('确定清空全部人物相册？')) return; cloudDelete(items.map(x => x.id)).catch(e => tip('云端清空失败：' + e.message)); items = []; cart = []; adminEditPerson = ''; save(); syncDatalists(); renderAdmin(); updateFab(); };
 
       load(); syncDatalists(); updateFab();
+      if (cloud) cloudLoad().then(() => tip('已连接云端图档')).catch(e => tip('云端读取失败：' + e.message));
     })();
   </script>
 </body>
